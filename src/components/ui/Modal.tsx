@@ -33,13 +33,12 @@ export function Modal({
   children,
   footer,
 }: ModalProps): ReactElement {
-  const { ref, rendered, state, props } = useDialog(open, onClose);
+  const { ref, rendered, props } = useDialog(open, onClose, "rise");
 
   return (
     <dialog
       ref={ref}
       {...props}
-      data-state={state}
       aria-labelledby="modal-title"
       className={cn(
         "modal m-auto w-[calc(100%-2rem)] rounded-lg bg-white p-0 shadow-card",

@@ -36,13 +36,12 @@ export function Drawer({
   className,
   children,
 }: DrawerProps): ReactElement {
-  const { ref, rendered, state, props } = useDialog(open, onClose);
+  const { ref, rendered, props } = useDialog(open, onClose, side);
 
   return (
     <dialog
       ref={ref}
       {...props}
-      data-state={state}
       aria-label={title}
       className={cn(
         "drawer fixed inset-y-0 m-0 h-dvh max-h-dvh w-[min(22rem,88vw)] max-w-none bg-white p-0 shadow-card",
@@ -54,7 +53,7 @@ export function Drawer({
         <div className="flex h-full flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line/80 pr-2 pl-5">
             {header ?? <h2 className="text-h4">{title}</h2>}
-            <IconButton label={`Close ${title.toLowerCase()}`} onClick={onClose} autoFocus>
+            <IconButton label={`Close ${title.toLowerCase()}`} onClick={onClose}>
               <X className="size-5" />
             </IconButton>
           </div>

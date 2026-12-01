@@ -244,17 +244,26 @@
   dialog {
     color: inherit;
   }
+  /* No blur: on phones, blurring a heavy page (the home hero) every frame made menus stutter. */
   dialog::backdrop {
-    background: color-mix(in srgb, var(--rl-navy-950) 60%, transparent);
-    backdrop-filter: blur(4px);
+    background: color-mix(in srgb, var(--rl-navy-950) 65%, transparent);
   }
 
+  /* Reduced motion (iOS "Reduce Motion", Android "Remove animations", many battery savers): nothing
+     moves, but entrances become a quick fade instead of nothing, so the page still feels responsive. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+    .rl-stagger > *,
+    .animate-fade-up,
+    .animate-line-up {
+      animation-name: rl-fade-in !important;
+      animation-duration: 200ms !important;
+      animation-delay: 0ms !important;
     }
   }
 
@@ -371,75 +380,8 @@
   letter-spacing: -0.005em;
 }
 
-/* Drawer slide-in (transform + opacity only). Reduced motion shortens it to nothing. */
-@keyframes rl-drawer-left {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes rl-drawer-right {
-  from {
-    transform: translateX(100%);
-  }
-}
-@keyframes rl-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-/* Drawers slide in and out; modals rise and fade. useDialog waits for the exit before closing. */
-@keyframes rl-drawer-left-out {
-  to {
-    transform: translateX(-100%);
-  }
-}
-@keyframes rl-drawer-right-out {
-  to {
-    transform: translateX(100%);
-  }
-}
-@keyframes rl-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-}
-@keyframes rl-modal-out {
-  to {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-}
-@keyframes rl-backdrop-out {
-  to {
-    opacity: 0;
-  }
-}
-dialog.drawer-left[data-state="open"] {
-  animation: rl-drawer-left var(--dur-base) var(--ease-out-expo);
-}
-dialog.drawer-right[data-state="open"] {
-  animation: rl-drawer-right var(--dur-base) var(--ease-out-expo);
-}
-dialog.drawer-left[data-state="closing"] {
-  animation: rl-drawer-left-out 280ms var(--ease-standard) forwards;
-}
-dialog.drawer-right[data-state="closing"] {
-  animation: rl-drawer-right-out 280ms var(--ease-standard) forwards;
-}
-dialog.modal[data-state="open"] {
-  animation: rl-modal-in 280ms var(--ease-out-expo);
-}
-dialog.modal[data-state="closing"] {
-  animation: rl-modal-out 200ms var(--ease-standard) forwards;
-}
-dialog[data-state="open"]::backdrop {
-  animation: rl-backdrop-in var(--dur-base) var(--ease-standard);
-}
-dialog[data-state="closing"]::backdrop {
-  animation: rl-backdrop-out 280ms var(--ease-standard) forwards;
-}
-/* The dialog box itself takes focus when it opens; its outline drew a frame round its corners. */
+/* Dialogs animate from code (components/ui/useDialog.ts): Safari won't start CSS ones reliably. */
+/* The dialog panel takes focus when it opens (useDialog); it shows no outline. */
 dialog:focus,
 dialog:focus-visible {
   outline: none;
@@ -585,4 +527,16 @@ html:has(dialog[open]) {
 @page {
   size: A4 landscape;
   margin: 0;
+}
+
+/* Reduced motion fades (opacity only, ≤ 200 ms). Used by the rules in the base layer. */
+@keyframes rl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rl-fade-out {
+  to {
+    opacity: 0;
+  }
 }

@@ -16,7 +16,7 @@ interface RevealProps {
 
 /**
  * Fade-up on scroll (main site M3). Hidden state is set by GSAP, so content stays
- * visible without JS; reduced motion shows everything immediately.
+ * visible without JS; reduced motion gets a 0.2 s fade with no movement.
  */
 export function Reveal({
   as: Tag = "div",
@@ -30,8 +30,18 @@ export function Reveal({
   useGSAP(
     () => {
       const root = ref.current;
-      if (!root || reduced) return;
+      if (!root) return;
       const targets = stagger ? Array.from(root.children) : [root];
+      // Reduced motion: no movement, just a quick fade as it comes into view.
+      if (reduced) {
+        gsap.from(targets, {
+          opacity: 0,
+          duration: 0.2,
+          ease: "none",
+          scrollTrigger: { trigger: root, start: "top 92%", once: true },
+        });
+        return;
+      }
       gsap.from(targets, {
         y: 32,
         opacity: 0,
