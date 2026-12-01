@@ -387,14 +387,66 @@
     opacity: 0;
   }
 }
-dialog.drawer-left[open] {
+/* Drawers slide in and out; modals rise and fade. useDialog waits for the exit before closing. */
+@keyframes rl-drawer-left-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes rl-drawer-right-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes rl-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes rl-modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes rl-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+dialog.drawer-left[data-state="open"] {
   animation: rl-drawer-left var(--dur-base) var(--ease-out-expo);
 }
-dialog.drawer-right[open] {
+dialog.drawer-right[data-state="open"] {
   animation: rl-drawer-right var(--dur-base) var(--ease-out-expo);
 }
-dialog.drawer[open]::backdrop {
+dialog.drawer-left[data-state="closing"] {
+  animation: rl-drawer-left-out 280ms var(--ease-standard) forwards;
+}
+dialog.drawer-right[data-state="closing"] {
+  animation: rl-drawer-right-out 280ms var(--ease-standard) forwards;
+}
+dialog.modal[data-state="open"] {
+  animation: rl-modal-in 280ms var(--ease-out-expo);
+}
+dialog.modal[data-state="closing"] {
+  animation: rl-modal-out 200ms var(--ease-standard) forwards;
+}
+dialog[data-state="open"]::backdrop {
   animation: rl-backdrop-in var(--dur-base) var(--ease-standard);
+}
+dialog[data-state="closing"]::backdrop {
+  animation: rl-backdrop-out 280ms var(--ease-standard) forwards;
+}
+/* The dialog box itself takes focus when it opens; its outline drew a frame round its corners. */
+dialog:focus,
+dialog:focus-visible {
+  outline: none;
+}
+/* The page behind an open dialog doesn't scroll (iOS otherwise scrolls it under the panel). */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Ported from the main site: dark hero horizon, outline marquee text, line reveals. */

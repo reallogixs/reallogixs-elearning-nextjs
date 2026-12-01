@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
 import { IconButton } from "./IconButton";
+import { useDialog } from "./useDialog";
 
 interface DrawerProps {
   open: boolean;
@@ -35,22 +36,13 @@ export function Drawer({
   className,
   children,
 }: DrawerProps): ReactElement {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const { ref, rendered, state, props } = useDialog(open, onClose);
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) onClose();
-      }}
+      {...props}
+      data-state={state}
       aria-label={title}
       className={cn(
         "drawer fixed inset-y-0 m-0 h-dvh max-h-dvh w-[min(22rem,88vw)] max-w-none bg-white p-0 shadow-card",
@@ -58,7 +50,7 @@ export function Drawer({
         className,
       )}
     >
-      {open ? (
+      {rendered ? (
         <div className="flex h-full flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line/80 pr-2 pl-5">
             {header ?? <h2 className="text-h4">{title}</h2>}

@@ -158,11 +158,11 @@ export function CertificateView({ certificate, text }: CertificateViewProps): Re
         </Button>
       </div>
 
-      {/* Phones scroll sideways inside this box only; the certificate keeps its proportions. */}
-      <div className="w-full max-w-5xl overflow-x-auto pb-2 print:max-w-none print:overflow-visible print:pb-0">
+      {/* Everything is sized to its width, so on phones it shrinks like a picture of the PDF. */}
+      <div className="w-full max-w-5xl print:max-w-none">
         <article
           aria-label={`Certificate of completion for ${name}: ${certificate.courseTitle}`}
-          className="[container-type:inline-size] relative mx-auto aspect-[842/595] w-full min-w-[640px] overflow-hidden rounded-lg bg-white shadow-card print:min-w-0 print:rounded-none print:shadow-none"
+          className="[container-type:inline-size] relative mx-auto aspect-[842/595] w-full overflow-hidden rounded-md bg-white shadow-card sm:rounded-lg print:rounded-none print:shadow-none"
         >
           <div
             aria-hidden="true"

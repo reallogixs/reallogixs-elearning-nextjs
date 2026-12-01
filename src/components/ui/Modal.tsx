@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
 import { IconButton } from "./IconButton";
+import { useDialog } from "./useDialog";
 
 interface ModalProps {
   open: boolean;
@@ -32,26 +33,20 @@ export function Modal({
   children,
   footer,
 }: ModalProps): ReactElement {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const { ref, rendered, state, props } = useDialog(open, onClose);
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) onClose();
-      }}
+      {...props}
+      data-state={state}
       aria-labelledby="modal-title"
-      className={cn("m-auto w-[calc(100%-2rem)] rounded-lg bg-white p-0 shadow-card", widths[size])}
+      className={cn(
+        "modal m-auto w-[calc(100%-2rem)] rounded-lg bg-white p-0 shadow-card",
+        widths[size],
+      )}
     >
-      {open ? (
+      {rendered ? (
         <div className="flex max-h-[85dvh] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
             <div>
